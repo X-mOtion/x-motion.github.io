@@ -1,4 +1,5 @@
 const citations = {
+  unimoflow: "@inproceedings{hua2027unimoflow,\n  title = {UniMoFlow: Grounding Instruction-Driven 3D Human Motion Editing in Generation},\n  author = {Hua, Yilei and Jing, Beibei and Zheng, Ce and Zhou, Hanyu and Luo, Yawei and Yang, Wei},\n  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},\n  year = {2027},\n  note = {Accepted},\n  url = {https://openreview.net/forum?id=UY7yuAwK12}\n}",
   movt: `@inproceedings{jing2026movt,
   title = {MoVT: Video-Augmented Motion Tokenizer for Text-to-Motion Generation},
   author = {Jing, Beibei and Guo, Tianle and Zhang, Youjia and Song, Zikai and Luo, Yawei and Yu, Junqing and Guan, Tao and Yang, Wei},
