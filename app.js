@@ -1,4 +1,13 @@
 const citations = {
+  rv2m: `@inproceedings{jing2026rv2m,
+  title = {Retrieving Videos for Augmented Human Motion Generation},
+  author = {Jing, Beibei and Zhang, Youjia and Song, Zikai and Zhou, Ruomiao and Guan, Tao and Yu, Junqing and Yang, Wei},
+  booktitle = {2026 IEEE International Conference on Multimedia and Expo (ICME)},
+  year = {2026},
+  pages = {1--6},
+  doi = {10.1109/ICME66108.2026.11791503},
+  url = {https://ieeexplore.ieee.org/document/11791503/}
+}`,
   fromonetomany: "@inproceedings{hua2027fromonetomany,\n  title = {From One to Many: Propagating Single Human Model to Egocentric Human-Human Interaction},\n  author = {Hua, Yilei and Jing, Beibei and Song, Zikai and Luo, Yawei and Guan, Tao and Yu, Junqing and Yang, Wei},\n  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},\n  year = {2027},\n  note = {Accepted},\n  url = {https://openreview.net/forum?id=HipDivBSgx}\n}",
   unimoflow: "@inproceedings{hua2027unimoflow,\n  title = {UniMoFlow: Grounding Instruction-Driven 3D Human Motion Editing in Generation},\n  author = {Hua, Yilei and Jing, Beibei and Zheng, Ce and Zhou, Hanyu and Luo, Yawei and Yang, Wei},\n  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},\n  year = {2027},\n  note = {Accepted},\n  url = {https://openreview.net/forum?id=UY7yuAwK12}\n}",
   movt: `@inproceedings{jing2026movt,
@@ -26,43 +35,62 @@ const citations = {
 };
 let toastTimeout;
 function toast(message) {
-  const element = document.querySelector('#toast');
-  if (!element) return;
-  (document.querySelector('dialog[open]') || document.body).append(element);
-  clearTimeout(toastTimeout); element.textContent = message; element.classList.add('visible');
-  toastTimeout = setTimeout(() => element.classList.remove('visible'), 2400);
+  const node = document.querySelector('#toast');
+  if (!node) return;
+  clearTimeout(toastTimeout);
+  node.textContent = message;
+  node.classList.add('visible');
+  toastTimeout = setTimeout(() => node.classList.remove('visible'), 2600);
 }
-async function copyText(value) {
-  try { await navigator.clipboard.writeText(value); return true; }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
   catch {
-    const field = document.createElement('textarea'); field.value = value;
-    field.style.cssText = 'position:fixed;top:0;left:-9999px'; document.body.append(field);
-    field.select(); const result = document.execCommand('copy'); field.remove(); return result;
+    const field = document.createElement('textarea');
+    field.value = text; field.className = 'clipboard-field';
+    document.body.append(field); field.select();
+    const copied = document.execCommand('copy'); field.remove();
+    return copied;
   }
 }
 document.querySelector('#copy-email')?.addEventListener('click', async () => {
   toast(await copyText('jingbeibei.ghyn@gmail.com') ? 'Email copied' : 'Please select and copy the email address.');
 });
-let activeCitation = ''; let citationURL;
-document.querySelectorAll('[data-citation]').forEach(button => button.addEventListener('click', () => {
-  activeCitation = citations[button.dataset.citation];
-  document.querySelector('#citation-text').textContent = activeCitation;
-  if (citationURL) URL.revokeObjectURL(citationURL);
-  citationURL = URL.createObjectURL(new Blob([activeCitation + '\n'], {type:'application/x-bibtex'}));
-  const download = document.querySelector('#download-citation');
-  download.href = citationURL; download.download = `${button.dataset.citation}.bib`;
-  document.querySelector('#citation-dialog').showModal();
-}));
-document.querySelector('#copy-citation')?.addEventListener('click', async () => {
-  toast(await copyText(activeCitation) ? 'BibTeX copied' : 'Please select and copy the citation text.');
-});
-document.querySelectorAll('[data-demo]').forEach(button => button.addEventListener('click', () => document.querySelector('#demo-dialog').showModal()));
-document.querySelectorAll('dialog').forEach(dialog => {
-  dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    const rect = dialog.getBoundingClientRect();
-    if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+
+const citationURLs = [];
+document.querySelectorAll('[data-citation]').forEach(button => {
+  button.addEventListener('click', () => {
+    const key = button.dataset.citation;
+    const panel = document.getElementById('citation-' + key);
+    if (!panel || !citations[key]) return;
+    if (!panel.childElementCount) {
+      const pre = document.createElement('pre'); pre.tabIndex = 0; pre.textContent = citations[key];
+      const actions = document.createElement('div'); actions.className = 'citation-actions';
+      const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy BibTeX';
+      copy.addEventListener('click', async () => toast(await copyText(citations[key]) ? 'Citation copied' : 'Please select and copy the citation.'));
+      const download = document.createElement('a'); download.textContent = 'Download .bib'; download.download = key + '.bib';
+      download.href = URL.createObjectURL(new Blob([citations[key] + '\n'], {type: 'application/x-bibtex'}));
+      citationURLs.push(download.href); actions.append(copy, download); panel.append(pre, actions);
+    }
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
   });
-  dialog.addEventListener('close', () => dialog.querySelector('video')?.pause());
 });
+window.addEventListener('pagehide', event => { if (!event.persisted) citationURLs.forEach(URL.revokeObjectURL); });
+
+const menuButton = document.querySelector('.nav-toggle');
+const siteNav = document.querySelector('.site-nav');
+function closeMenu() {
+  menuButton?.setAttribute('aria-expanded', 'false');
+  menuButton?.setAttribute('aria-label', 'Open navigation');
+  siteNav?.classList.remove('is-open');
+}
+menuButton?.addEventListener('click', () => {
+  const open = menuButton.getAttribute('aria-expanded') !== 'true';
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  siteNav?.classList.toggle('is-open', open);
+});
+siteNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') { closeMenu(); menuButton.focus(); } });
+document.addEventListener('click', event => { if (!event.target.closest('.site-header')) closeMenu(); });
 document.querySelector('#print-cv')?.addEventListener('click', () => window.print());
