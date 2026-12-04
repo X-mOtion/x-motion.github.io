@@ -1,4 +1,5 @@
 const citations = {
+  fromonetomany: "@inproceedings{hua2027fromonetomany,\n  title = {From One to Many: Propagating Single Human Model to Egocentric Human-Human Interaction},\n  author = {Hua, Yilei and Jing, Beibei and Song, Zikai and Luo, Yawei and Guan, Tao and Yu, Junqing and Yang, Wei},\n  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},\n  year = {2027},\n  note = {Accepted},\n  url = {https://openreview.net/forum?id=HipDivBSgx}\n}",
   unimoflow: "@inproceedings{hua2027unimoflow,\n  title = {UniMoFlow: Grounding Instruction-Driven 3D Human Motion Editing in Generation},\n  author = {Hua, Yilei and Jing, Beibei and Zheng, Ce and Zhou, Hanyu and Luo, Yawei and Yang, Wei},\n  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},\n  year = {2027},\n  note = {Accepted},\n  url = {https://openreview.net/forum?id=UY7yuAwK12}\n}",
   movt: `@inproceedings{jing2026movt,
   title = {MoVT: Video-Augmented Motion Tokenizer for Text-to-Motion Generation},
